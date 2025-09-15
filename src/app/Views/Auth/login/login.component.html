@@ -1,0 +1,63 @@
+<!-- login.component.html -->
+
+<div class="login-container">
+  <h2>Đăng nhập</h2>
+
+  <!-- 1.formGroup là 1 directive binding 2 chiều ,liên kết form HTML với 1 instance
+  formGroup , là loginForm (trong component) 
+  2.khi form submit thì gọi hàm
+  onSubmit() -->
+
+  <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+    <div class="form-group">
+      <label for="userName">Tên đăng nhập</label>
+      <!-- liên kết input này với formControl có tên là
+        userName trong login và trạng thái của nó -->
+      <input
+        id="userName"
+        type="text"
+        formControlName="userName"
+        class="form-control"
+      />
+      <!-- touched là tương tác với chuột vào trường đó và nó không hợp lệ -->
+      <div
+        *ngIf="
+          loginForm.get('userName')?.touched &&
+          loginForm.get('userName')?.invalid
+        "
+        class="invalid-feedback"
+      >
+        Tên đăng nhập là bắt buộc.
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="passWord">Mật khẩu</label>
+      <input
+        id="passWord"
+        type="password"
+        formControlName="passWord"
+        class="form-control"
+      />
+      <div
+        *ngIf="
+          loginForm.get('passWord')?.touched &&
+          loginForm.get('passWord')?.invalid
+        "
+        class="invalid-feedback"
+      >
+        Mật khẩu là bắt buộc.
+      </div>
+    </div>
+
+    <div class="error-message" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+    <button
+      type="submit"
+      class="btn btn-primary"
+      [disabled]="loginForm.invalid"
+    >
+      Đăng nhập
+    </button>
+  </form>
+</div>

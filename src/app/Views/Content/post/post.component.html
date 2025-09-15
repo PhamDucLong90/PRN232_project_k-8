@@ -1,0 +1,94 @@
+<div class="user-management-container">
+  <!-- Header -->
+  <div class="header-section">
+    <h1>Quản lý danh sách bài viết</h1>
+    <!-- Không cần nút "Tạo mới" vì yêu cầu không tạo bài mới từ admin -->
+  </div>
+
+  <!-- Search and Filter -->
+  <div class="search-filter-section">
+    <input
+      type="text"
+      [(ngModel)]="searchString"
+      (ngModelChange)="onSearchChange()"
+      placeholder="Tìm kiếm bài viết..."
+    />
+  </div>
+
+  <!-- User Table -->
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>Tên</th>
+          <th>Thể loại bài post</th>
+          <th>Mô tả</th>
+          <th>Ngày tạo</th>
+          <th>Nội dung</th>
+          <th>Trạng thái</th>
+          <th>Hành động</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let post of posts">
+          <td>{{ post.name }}</td>
+          <td>{{ post.postCategoryName }}</td>
+          <td>{{ post.description }}</td>
+          <td>{{ post.dateCreated | date : "dd/MM/yyyy" }}</td>
+          <td>{{ post.content }}</td>
+          <td>{{ post.status }}</td>
+          <td>
+            <button
+              (click)="openStatusModal(post, 'accept')"
+              class="status-btn btn-success"
+            >
+              chấp nhận/hủy
+            </button>
+            <!-- <button
+              *ngIf="post.status === 'pending' || post.status === 'accept'"
+              (click)="openStatusModal(post, 'reject')"
+              class="status-btn btn-danger"
+            >
+              Từ chối
+            </button> -->
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pagination -->
+  <div class="pagination">
+    <button (click)="changePage('prev')" [disabled]="currentPage === 1">
+      Trước
+    </button>
+    <span>Trang {{ currentPage }} / {{ totalPages }}</span>
+    <button
+      (click)="changePage('next')"
+      [disabled]="currentPage === totalPages"
+    >
+      Sau
+    </button>
+    <select [(ngModel)]="pageSize" (ngModelChange)="changePageSize()">
+      <option value="5">5</option>
+      <option value="10" selected>10</option>
+      <option value="20">20</option>
+    </select>
+  </div>
+
+  <!-- Modal Kích hoạt/Hủy kích hoạt -->
+  <div *ngIf="showModal === 'status'" class="modal">
+    <div class="modal-content">
+      <h2>{{ modalMessage }}</h2>
+      <div class="modal-actions">
+        <button (click)="confirmAction('accept')" class="btn btn-success">
+          Xác nhận
+        </button>
+        <button (click)="confirmAction('reject')" class="btn btn-danger">
+          Từ chối
+        </button>
+        <button (click)="closeModal()" class="btn btn-secondary">Hủy</button>
+      </div>
+    </div>
+  </div>
+</div>

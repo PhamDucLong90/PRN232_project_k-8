@@ -1,0 +1,129 @@
+<div class="role-container">
+  <h2>Quyền</h2>
+  <!-- nếu có permisison role.creat sẽ hiển thị ra nút button để nhấn -->
+  <button
+    *ngIf="hasPermission('Permission.Roles.Create')"
+    (click)="openCreateModal()"
+  >
+    Tạo quyền mới
+  </button>
+  <table>
+    <thead>
+      <tr>
+        <th>Tên</th>
+        <th>Tên Hiển thị</th>
+        <th>Hành động</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let role of roles">
+        <td>{{ role.roleName }}</td>
+        <td>{{ role.displayName }}</td>
+        <td>
+          <button
+            *ngIf="hasPermission('Permission.Roles.Assign')"
+            (click)="openPermissionModal(role)"
+            class="btn btn-info"
+          >
+            Phân quyền
+          </button>
+          <!-- Nút sửa vai trò -->
+          <button
+            *ngIf="hasPermission('Permission.Roles.Edit')"
+            (click)="openEditModal(role)"
+            class="btn btn-warning"
+          >
+            Sửa quyền
+          </button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- Modal Tạo Role -->
+  <div *ngIf="showCreateModal" class="modal-overlay">
+    <div class="modal-content">
+      <h3>Tạo vai trò mới</h3>
+
+      <input
+        [(ngModel)]="newRoleName"
+        placeholder="Tên vai trò"
+        class="form-input"
+      />
+
+      <input
+        [(ngModel)]="newDisplayName"
+        placeholder="Tên hiển thị"
+        class="form-input"
+      />
+      <div class="modal-actions">
+        <button (click)="createRole()" class="btn btn-success">Xác nhận</button>
+        <button (click)="closeCreateModal()" class="btn btn-secondary">
+          Hủy
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Sửa Role -->
+  <div *ngIf="showEditModal" class="modal-overlay">
+    <div class="modal-content">
+      <h3>Sửa vai trò: {{ editRole?.roleName }}</h3>
+      <label>Tên quyền</label>
+      <input
+        [(ngModel)]="editRoleName"
+        placeholder="Tên vai trò"
+        class="form-input"
+      />
+      <label>Tên hiển thị</label>
+      <input
+        [(ngModel)]="editDisplayName"
+        placeholder="Tên hiển thị"
+        class="form-input"
+      />
+      <div class="modal-actions">
+        <button (click)="updateRole()" class="btn btn-success">Lưu</button>
+        <button (click)="closeEditModal()" class="btn btn-secondary">
+          Hủy
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Phân quyền -->
+  <div *ngIf="showPermissionModal" class="modal-overlay">
+    <div class="modal-content">
+      <h3>Phân quyền cho {{ selectedRole?.roleName }}</h3>
+      <div *ngFor="let perm of allPermissions">
+        <label>
+          <input
+            type="checkbox"
+            [checked]="currentPermissions.includes(perm)"
+            (change)="togglePermission(perm)"
+          />
+          {{ perm }}
+        </label>
+      </div>
+
+      <!-- <div class="modal-actions">
+        <button (click)="createRole()" class="btn btn-success">Xác nhận</button>
+        <button (click)="closeCreateModal()" class="btn btn-secondary">
+          Hủy
+        </button>
+      </div> -->
+      <div>
+        <button (click)="assignPermissionsForRole()" class="btn btn-success">
+          Xác nhận
+        </button>
+        <button (click)="closePermissionModal()" class="btn btn-secondary">
+          Hủy
+        </button>
+      </div>
+
+      <p *ngIf="notification" class="notification">{{ notification }}</p>
+    </div>
+  </div>
+
+  <!-- Notification -->
+  <div *ngIf="notification" class="notification">{{ notification }}</div>
+</div>

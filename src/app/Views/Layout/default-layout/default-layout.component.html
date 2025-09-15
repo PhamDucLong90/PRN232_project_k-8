@@ -1,0 +1,134 @@
+<div class="admin-layout">
+  <!-- Header -->
+  <header class="header">
+    <h1>Admin Dashboard</h1>
+    <div class="user-info">
+      <span>Welcome, Admin</span>
+      <button (click)="logout()">Logout</button>
+    </div>
+  </header>
+
+  <!-- Main content area -->
+  <div class="main-content">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <nav class="menu">
+        <ul>
+          <li
+            class="menu-item has-submenu"
+            [class.parent-active]="selectedMenu === 'dashboard'"
+            [class.expanded]="selectedMenu === 'dashboard'"
+            (click)="toggleMenu('dashboard', $event)"
+          >
+            <a href="#" (click)="$event.preventDefault()">
+              <span>Dashboard</span>
+            </a>
+            <ul
+              class="submenu"
+              [class.expanded]="selectedMenu === 'dashboard'"
+              [class.collapsed]="selectedMenu !== 'dashboard'"
+            >
+              <li
+                class="submenu-item"
+                [class.active]="currentRoute === '/dashboard/overview'"
+                (click)="navigateTo('overview', $event)"
+              >
+                <a href="#" (click)="$event.preventDefault()">Overview</a>
+              </li>
+              <li
+                class="submenu-item"
+                [class.active]="currentRoute === '/dashboard/reports'"
+                (click)="navigateTo('reports', $event)"
+              >
+                <a href="#" (click)="$event.preventDefault()">Reports</a>
+              </li>
+            </ul>
+          </li>
+
+          <li
+            class="menu-item has-submenu"
+            [class.parent-active]="selectedMenu === 'users'"
+            [class.expanded]="selectedMenu === 'users'"
+            (click)="toggleMenu('users', $event)"
+          >
+            <a href="#" (click)="$event.preventDefault()">
+              <span>Hệ thống</span>
+            </a>
+            <ul
+              class="submenu"
+              [class.expanded]="selectedMenu === 'users'"
+              [class.collapsed]="selectedMenu !== 'users'"
+            >
+              <li class="submenu-item">
+                <a href="#">Quản lí người dùng web</a>
+              </li>
+
+              <li
+                class="submenu-item"
+                [class.active]="currentRoute === '/dashboard/manage-users'"
+                (click)="navigateTo('manage-users', $event)"
+              >
+                <a href="#" (click)="$event.preventDefault()"
+                  >Quản lí người dùng hệ thống</a
+                >
+              </li>
+              <li
+                class="submenu-item"
+                [class.active]="currentRoute === '/dashboard/role'"
+                (click)="navigateTo('role', $event)"
+              >
+                <a href="#" (click)="$event.preventDefault()">Quyền</a>
+              </li>
+            </ul>
+          </li>
+
+          <li
+            class="menu-item has-submenu"
+            [class.parent-active]="selectedMenu === 'content'"
+            [class.expanded]="selectedMenu === 'content'"
+            (click)="toggleMenu('content', $event)"
+          >
+            <a href="#" (click)="$event.preventDefault()">
+              <span>Nội dung</span>
+            </a>
+            <ul
+              class="submenu"
+              [class.expanded]="selectedMenu === 'content'"
+              [class.collapsed]="selectedMenu !== 'content'"
+            >
+              <li
+                class="submenu-item"
+                [class.active]="currentRoute === '/dashboard/post-categories'"
+                (click)="navigateTo('post-categories', $event)"
+              >
+                <a href="#" (click)="$event.preventDefault()"
+                  >Thể loại bài viết</a
+                >
+              </li>
+
+              <li
+                class="submenu-item"
+                [class.active]="currentRoute === '/dashboard/post'"
+                (click)="navigateTo('post', $event)"
+              >
+                <a href="#" (click)="$event.preventDefault()"
+                  >Quản lí bài viết</a
+                >
+              </li>
+            </ul>
+          </li>
+        </ul>
+      </nav>
+    </aside>
+
+    <!-- Content area with router-outlet -->
+    <main class="content">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p>© 2025 Admin Panel. All rights reserved.</p>
+  </footer>
+</div>

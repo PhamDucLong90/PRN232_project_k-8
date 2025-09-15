@@ -1,0 +1,227 @@
+<div class="user-management-container">
+  <!-- Header -->
+  <div class="header-section">
+    <h1>Quản lý người dùng hệ thống</h1>
+    <div class="action-buttons">
+      <button (click)="openCreateUserModal()">Tạo mới người dùng</button>
+    </div>
+  </div>
+
+  <!-- Search and Filter -->
+  <div class="search-filter-section">
+    <input
+      type="text"
+      [(ngModel)]="searchString"
+      (ngModelChange)="onSearchChange()"
+      placeholder="Tìm kiếm người dùng..."
+    />
+  </div>
+
+  <!-- User Table -->
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>Tên</th>
+          <th>Tên đăng nhập</th>
+          <th>Email</th>
+          <th>SĐT</th>
+          <th>Ngày tạo</th>
+          <th>Trạng thái</th>
+          <th>Quyền</th>
+          <th>Hành động</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let user of users">
+          <td>{{ user.firstName }} {{ user.lastName }}</td>
+          <td>{{ user.userName }}</td>
+          <td>{{ user.email }}</td>
+          <td>{{ user.phoneNumber || "N/A" }}</td>
+          <td>{{ user.datecreated | date : "dd/MM/yyyy" }}</td>
+          <td>
+            <!-- <span
+              [ngClass]="{
+                'active-status': user.isActive,
+                'inactive-status': !user.isActive
+              }"
+            >
+              {{ user.isActive ? "Đã kích hoạt" : "Chưa kích hoạt" }}
+            </span> -->
+            <button
+              *ngIf="user.isActive"
+              (click)="openDeactivateModal(user)"
+              class="status-btn btn-warning"
+            >
+              Hủy kích hoạt
+            </button>
+            <button
+              *ngIf="!user.isActive"
+              (click)="openActivateModal(user)"
+              class="status-btn btn-success"
+            >
+              Kích hoạt
+            </button>
+          </td>
+          <td>
+            <span *ngFor="let role of user.roles" class="role-badge">{{
+              role
+            }}</span>
+          </td>
+          <td>
+            <button (click)="openEditUserModal(user)">Đổi mật khẩu</button>
+            <button (click)="openAssignRolesModal(user)">Gán quyền</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pagination -->
+  <div class="pagination">
+    <button (click)="changePage('prev')" [disabled]="currentPage === 1">
+      Trước
+    </button>
+    <span>Trang {{ currentPage }} / {{ totalPages }}</span>
+    <button
+      (click)="changePage('next')"
+      [disabled]="currentPage === totalPages"
+    >
+      Sau
+    </button>
+    <select [(ngModel)]="pageSize" (ngModelChange)="changePageSize()">
+      <option value="5">5</option>
+      <option value="10" selected>10</option>
+      <option value="20">20</option>
+    </select>
+  </div>
+
+  <!-- Modal Tạo người dùng -->
+  <div *ngIf="showModal === 'create'" class="modal">
+    <div class="modal-content">
+      <h2>Tạo người dùng mới</h2>
+      <form (ngSubmit)="createUser()" #createForm="ngForm">
+        <label for="firstName">Họ:</label>
+        <input
+          type="text"
+          id="firstName"
+          name="firstName"
+          [(ngModel)]="newUser.firstName"
+          required
+        />
+        <label for="lastName">Tên:</label>
+        <input
+          type="text"
+          id="lastName"
+          name="lastName"
+          [(ngModel)]="newUser.lastName"
+          required
+        />
+        <label for="userName">Tên đăng nhập:</label>
+        <input
+          type="text"
+          id="userName"
+          name="userName"
+          [(ngModel)]="newUser.userName"
+          required
+        />
+        <label for="email">Email:</label>
+        <input
+          type="email"
+          id="email"
+          name="email"
+          [(ngModel)]="newUser.email"
+          required
+        />
+        <label for="phoneNumber">SĐT:</label>
+        <input
+          type="text"
+          id="phoneNumber"
+          name="phoneNumber"
+          [(ngModel)]="newUser.phoneNumber"
+        />
+        <label for="password">Mật khẩu:</label>
+        <input
+          type="password"
+          id="password"
+          name="password"
+          [(ngModel)]="newUser.password"
+          required
+        />
+        <label for="dob">Ngày sinh:</label>
+        <input type="date" id="dob" name="dob" [(ngModel)]="newUser.dob" />
+        <button class="button1" type="submit" [disabled]="!createForm.valid">
+          Tạo
+        </button>
+        <button type="button" (click)="closeModal()">Hủy</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Kích hoạt/Hủy kích hoạt -->
+  <div *ngIf="showStatusModal" class="modal">
+    <div class="modal-content">
+      <h2>{{ modalMessage }}</h2>
+      <div class="modal-actions">
+        <button (click)="confirmStatusChange()" class="btn btn-success">
+          Xác nhận
+        </button>
+        <button (click)="closeStatusModal()" class="btn btn-secondary">
+          Hủy
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Sửa người dùng -->
+  <div *ngIf="showEditModal" class="modal-overlay">
+    <div class="modal-content">
+      <h3>Sửa thông tin: {{ selectedUser.userName }}</h3>
+      <label>Tên</label>
+      <input [(ngModel)]="editFirstName" placeholder="Họ" class="form-input" />
+      <input [(ngModel)]="editLastName" placeholder="Tên" class="form-input" />
+      <label>Số điện thoại</label>
+      <input
+        [(ngModel)]="editPhoneNumber"
+        placeholder="Số điện thoại"
+        class="form-input"
+      />
+      <label>Ngày sinh</label>
+      <input
+        [(ngModel)]="editDob"
+        type="date"
+        placeholder="Ngày sinh"
+        class="form-input"
+      />
+      <div class="modal-actions">
+        <button (click)="updateUser()" class="btn btn-success">Lưu</button>
+        <button (click)="closeEditModal()" class="btn btn-secondary">
+          Hủy
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- gan quyền mới -->
+  <!-- Modal Gán quyền -->
+  <div *ngIf="showModal === 'assignRoles'" class="modal">
+    <div class="modal-content">
+      <h2>Gán quyền cho {{ selectedUser.userName }}</h2>
+      <form (ngSubmit)="assignRoles()" #assignForm="ngForm">
+        <div class="roles-container">
+          <label *ngFor="let role of allRoles">
+            <input
+              type="checkbox"
+              [(ngModel)]="selectedRoles[role.roleName]"
+              [name]="role.roleName"
+            />
+            {{ role.displayName }}
+            <!-- Hiển thị displayName cho người dùng -->
+          </label>
+        </div>
+        <button type="submit">Lưu</button>
+        <button type="button" (click)="closeModal()">Hủy</button>
+      </form>
+    </div>
+  </div>
+</div>
